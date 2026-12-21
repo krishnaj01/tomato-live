@@ -26,3 +26,7 @@ curl http://localhost:3000/health
 | `pnpm lint`      | Lint                        |
 | `pnpm typecheck` | Type-check without emitting |
 | `pnpm format`    | Format with Prettier        |
+
+## AI usage
+
+I used Claude Code while building this project.
