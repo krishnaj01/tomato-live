@@ -10,6 +10,10 @@ const envSchema = z.object({
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
   JWT_SECRET: z.string().min(32),
   JWT_TTL_SECONDS: z.coerce.number().int().positive().default(86_400),
+  PAYMENT_WEBHOOK_SECRET: z.string().min(16),
+  WEBHOOK_TOLERANCE_SECONDS: z.coerce.number().int().positive().default(300),
+  // Enables POST /api/eval/actors, which creates accounts without authentication.
+  EVAL_HOOKS_ENABLED: z.stringbool().default(false),
 });
 
 export type Env = z.infer<typeof envSchema>;
