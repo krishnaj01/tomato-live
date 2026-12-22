@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { buildApp } from '../../src/app.js';
+import { type AppDeps, buildApp } from '../../src/app.js';
 import { migrate } from '../../src/db/migrate.js';
 import { createDatabase } from '../../src/db/postgres.js';
 import { createRedis } from '../../src/db/redis.js';
@@ -10,8 +10,10 @@ function required(name: string): string {
   return value;
 }
 
+export const TEST_WEBHOOK_SECRET = 'whsec_test_secret_value';
+
 /** Builds the app on a throwaway Postgres schema, so tests never touch real data. */
-export async function createTestApp() {
+export async function createTestApp(overrides: Partial<AppDeps['env']> = {}) {
   // Poolers such as Neon's reject the search_path startup option: connect directly.
   const url = new URL(required('DATABASE_URL'));
   url.hostname = url.hostname.replace('-pooler.', '.');
@@ -20,13 +22,17 @@ export async function createTestApp() {
   const db = createDatabase({
     connectionString: url.toString(),
     options: `-c search_path=${schema}`,
-    max: 10,
+    max: 5,
   });
   const redis = createRedis(required('REDIS_URL'));
-  const env = {
-    LOG_LEVEL: 'silent' as const,
+  const env: AppDeps['env'] = {
+    LOG_LEVEL: 'silent',
     JWT_SECRET: 'test-secret-that-is-at-least-32-chars',
     JWT_TTL_SECONDS: 3600,
+    PAYMENT_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET,
+    WEBHOOK_TOLERANCE_SECONDS: 300,
+    EVAL_HOOKS_ENABLED: true,
+    ...overrides,
   };
 
   await db.query(`CREATE SCHEMA ${schema}`);
